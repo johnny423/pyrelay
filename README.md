@@ -111,6 +111,32 @@ Implemented routes:
 The relay also stores NIP-94 kind `1063` file metadata events and BUD-03 kind
 `10063` Blossom server lists.
 
+### Run the NIP-96 HTTP File Storage server
+
+PyRelay also includes a NIP-96 (deprecated) HTTP file storage server for
+compatibility. It shares the same blob storage as Blossom and authenticates
+uploads, deletes, and listings with NIP-98:
+
+```bash
+python -m pyrelay.nip96.server
+```
+
+Configuration:
+
+```bash
+export NIP96_HOST=0.0.0.0
+export NIP96_PORT=8003
+export NIP96_PUBLIC_URL=https://files.example.com
+```
+
+Implemented routes:
+
+- `GET|HEAD /.well-known/nostr/nip96.json` server metadata
+- `POST /` multipart/form-data upload (NIP-98 auth required)
+- `GET|HEAD /<sha256>[.ext]` download
+- `DELETE /<sha256>[.ext]` delete (NIP-98 auth required)
+- `GET /?page=x&count=y` list authenticated user's files (NIP-98 auth required)
+
 # Developer Setup
 
 Download and install the latest version of git.
@@ -192,6 +218,6 @@ You can run the tests with the scripts
 | V         | NIP-59 | Gift Wrap                                                    |
 | V         | NIP-62 | Request to Vanish                                            |
 | V         | NIP-94 | File Metadata                                                |
-| X         | NIP-96 | HTTP File Storage Integration (deprecated, use NIP-B7)      |
+| V         | NIP-96 | HTTP File Storage Integration (deprecated, use NIP-B7)      |
 | V         | NIP-98 | HTTP Auth                                                    |
 | V         | NIP-B7 | Blossom media                                                |

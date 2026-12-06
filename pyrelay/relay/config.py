@@ -39,5 +39,10 @@ class RelaySettings(BaseModel):
     BLOSSOM_PUBLIC_URL: Optional[str] = None
     BLOSSOM_MAX_BLOB_SIZE: int = 100 * 1024 * 1024
 
+    # NIP-96 HTTP File Storage (deprecated, use NIP-B7/Blossom)
+    NIP96_HOST: str = "0.0.0.0"
+    NIP96_PORT: int = 8003
+    NIP96_PUBLIC_URL: Optional[str] = None
+
 
 settings = RelaySettings.parse_obj(environ)
