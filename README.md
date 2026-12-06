@@ -19,9 +19,48 @@ cd pyrelay
 
 ### Run with docker compose
 
+PyRelay runs as 3 independent services via docker-compose:
+
+| Service | Port | Description |
+|---------|------|-------------|
+| `relay` | 8001 | Nostr relay (websocket) |
+| `blossom` | 8002 | Blossom media server (NIP-B7/BUDs) |
+| `nip96` | 8003 | NIP-96 HTTP File Storage (deprecated) |
+
 ```bash
-docker compose up
+# Start all 3 services
+docker compose up -d
+
+# Start individual service
+docker compose up -d relay
+# or
+docker compose up -d blossom
+# or
+docker compose up -d nip96
 ```
+
+**Environment variables** (in `.env`):
+
+```bash
+# Relay
+DOMAIN=localhost
+
+# Blossom
+BLOSSOM_HOST=0.0.0.0
+BLOSSOM_PORT=8002
+BLOSSOM_DATA_DIR=blossom_data
+BLOSSOM_MAX_BLOB_SIZE=104857600
+
+# NIP-96
+NIP96_HOST=0.0.0.0
+NIP96_PORT=8003
+NIP96_PUBLIC_URL=
+```
+
+**Health checks**:
+- Relay: `curl -H 'Accept: application/nostr+json' http://localhost:8001` (NIP-11 doc)
+- Blossom: `curl http://localhost:8002/` (returns `ok`)
+- NIP-96: `curl http://localhost:8003/.well-known/nostr/nip96.json` (server metadata)
 
 ### Install Locally
 
