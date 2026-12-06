@@ -1,5 +1,13 @@
 from os import environ
+from pathlib import Path
 from typing import Optional
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+except ImportError:
+    pass
 
 from pydantic import AnyUrl, BaseModel
 

@@ -9,4 +9,4 @@ htmlcov
 .pytest_cache
 *.db
 blossom_data/
-.idea
+.githubtoken
