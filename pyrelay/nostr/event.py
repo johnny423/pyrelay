@@ -29,6 +29,11 @@ KINDS: dict[str, range | int] = {
     "EventDeletion": 5,  # nip 9
     "Repost": 6,  # nip 18
     "Reaction": 7,  # nip 25
+    # NIP-17 / NIP-59 private direct messages
+    "Seal": 13,  # nip 59
+    "PrivateDirectMessage": 14,  # nip 17
+    "PrivateFileMessage": 15,  # nip 17
+    "GiftWrap": 1059,  # nip 17, nip 59
     # Channels
     "ChannelCreation": 40,  # nip 28
     "ChannelMetadata": 41,  # nip 28
