@@ -34,6 +34,9 @@ KINDS: dict[str, range | int] = {
     "PrivateDirectMessage": 14,  # nip 17
     "PrivateFileMessage": 15,  # nip 17
     "GiftWrap": 1059,  # nip 17, nip 59
+    "EphemeralGiftWrap": 21059,  # nip 59
+    # NIP-42 client authentication
+    "Auth": 22242,  # nip 42
     # Channels
     "ChannelCreation": 40,  # nip 28
     "ChannelMetadata": 41,  # nip 28
@@ -41,9 +44,14 @@ KINDS: dict[str, range | int] = {
     "ChannelHideMessage": 43,  # nip 28
     "ChannelMuteUser": 44,  # nip 28
     # Reserved
-    "Replaceable": range(10000, 19999),
-    "Ephemeral": range(20000, 29999),
+    "Replaceable": range(10000, 20000),
+    "Ephemeral": range(20000, 30000),
 }
+
+
+def is_ephemeral(kind: int) -> bool:
+    """NIP-01: kinds in [20000, 30000) are ephemeral and must not be stored."""
+    return 20000 <= int(kind) < 30000
 
 
 def range_dict(d: dict[str, range | int]) -> dict[str, int]:

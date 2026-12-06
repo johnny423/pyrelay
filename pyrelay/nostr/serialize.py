@@ -2,7 +2,10 @@ import json
 
 from pyrelay.nostr.event import NostrDataType, NostrEvent
 from pyrelay.nostr.msgs import (
+    NostrAuth,
+    NostrAuthChallenge,
     NostrClose,
+    NostrClosed,
     NostrCommandResults,
     NostrEOSE,
     NostrEventUpdate,
@@ -30,6 +33,17 @@ def loads(message: str) -> NostrDataType:
 
         case ["CLOSE", subscription_id]:
             return NostrClose.deserialize(subscription_id=subscription_id)
+
+        case ["CLOSED", subscription_id, message]:
+            return NostrClosed.deserialize(
+                subscription_id=subscription_id, message=message
+            )
+
+        case ["AUTH", challenge] if isinstance(challenge, str):
+            return NostrAuthChallenge.deserialize(challenge=challenge)
+
+        case ["AUTH", event] if isinstance(event, dict):
+            return NostrAuth.deserialize(event=event)
 
         case ["NOTICE", msg]:
             return NostrNoticeUpdate.deserialize(message=msg)

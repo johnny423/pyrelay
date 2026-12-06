@@ -54,8 +54,11 @@ pip install -r requirements.txt
 ### Run the server locally
 
 ```bash
-python ./pyrelay/relay/server.py
+python -m pyrelay.relay.server
 ```
+
+Set `RELAY_URL=wss://relay.example.com` to also validate the `relay` tag of
+NIP-42 authentication events against the public URL of this relay.
 
 # Developer Setup
 
@@ -123,6 +126,7 @@ You can run the tests with the scripts
 | X         | NIP-14 | Subject tag in text events.                                  |
 | V         | NIP-15 | End of Stored Events Notice                                  |
 | X         | NIP-16 | Event Treatment                                              |
+| V         | NIP-17 | Private Direct Messages (gift wrap access control)           |
 | X         | NIP-18 | Reposts                                                      |
 | X         | NIP-19 | bech32-encoded entities                                      |
 | V         | NIP-20 | Command Results                                              |
@@ -132,4 +136,6 @@ You can run the tests with the scripts
 | X         | NIP-28 | Public Chat                                                  |
 | X         | NIP-33 | Parameterized Replaceable Events                             |
 | X         | NIP-36 | Sensitive Content                                            |
-| X         | NIP-40 | Expiration Timestamp                                         |
+| V         | NIP-40 | Expiration Timestamp                                         |
+| V         | NIP-42 | Authentication of clients to relays                          |
+| V         | NIP-59 | Gift Wrap                                                    |

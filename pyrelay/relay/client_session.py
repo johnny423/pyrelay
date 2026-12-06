@@ -1,3 +1,4 @@
+import secrets
 import uuid
 from typing import Any, Callable, Optional
 
@@ -9,6 +10,8 @@ class BaseClientSession:
     def __init__(self) -> None:
         self._closed = False
         self._on_close: Optional[Callable] = None
+        self.challenge = secrets.token_hex(16)
+        self.authenticated_pubkeys: set[str] = set()
 
     @property
     def on_close(self) -> Callable[[], Any]:

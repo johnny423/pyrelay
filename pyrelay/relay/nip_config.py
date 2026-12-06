@@ -17,6 +17,9 @@ class NIPConfig(BaseModel):
     # NIP-16: End of Stored Events Notice
     nip_16: bool = False
 
+    # NIP-17: Private Direct Messages (gift wrap access control)
+    nip_17: bool = True
+
     # NIP-20: Command Results (implemented partly)
     nip_20: bool = True
 
@@ -26,8 +29,11 @@ class NIPConfig(BaseModel):
     # NIP-33: End of Stored Events Notice
     nip_33: bool = False
 
-    # NIP-40: End of Stored Events Notice
-    nip_40: bool = False
+    # NIP-40: Expiration Timestamp
+    nip_40: bool = True
+
+    # NIP-42: Authentication of clients to relays
+    nip_42: bool = True
 
 
 nips_config = NIPConfig()

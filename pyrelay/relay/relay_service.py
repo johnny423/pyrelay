@@ -9,6 +9,9 @@ from pyrelay.nostr.event import EventId, NostrEvent
 from pyrelay.nostr.filters import NostrFilter, apply_many
 from pyrelay.nostr.msgs import NostrEventUpdate, NostrRequest
 from pyrelay.relay.client_session import ClientSession
+from pyrelay.relay.nip17 import can_access_event
+from pyrelay.relay.nip40 import is_expired
+from pyrelay.relay.nip_config import nips_config
 
 logging.basicConfig(format="%(name)s - %(levelname)s - %(message)s", level=logging.INFO)
 logger = logging.getLogger("RELAY")
@@ -43,6 +46,16 @@ class Subscription:
     client_session: ClientSession
 
     async def update(self, event: NostrEvent) -> None:
+        if nips_config.nip_40 and is_expired(event):
+            return
+
+        if (
+            nips_config.nip_17
+            and nips_config.nip_42
+            and not can_access_event(event, self.client_session.authenticated_pubkeys)
+        ):
+            return
+
         if apply_many(event, *self.request.filters):
             update = NostrEventUpdate(
                 subscription_id=self.request.subscription_id, event=event
