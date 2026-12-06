@@ -1,18 +1,46 @@
 version: "0.1"
+
 services:
+  # Relay (websocket Nostr relay) — port 8001
   relay:
-    image: '${DOCKER_IMAGE_BACKEND?Variable not set}:${TAG-latest}'
+    build:
+      dockerfile: backend.dockerfile
+    image: backend:latest
     env_file:
       - .env
     environment:
-      - SERVER_NAME=${DOMAIN?Variable not set}
+      - SERVER_NAME=${DOMAIN?localhost}
     ports:
       - 8001:8001
+    command: ["bash", "-c", "set -e; python pyrelay/relay/server.py"]
+
+  # Blossom media server (NIP-B7 / BUDs) — port 8002
+  blossom:
     build:
       dockerfile: backend.dockerfile
-    command:
-      - bash
-      - -c
-      - |
-        set -e
-        python pyrelay/relay/server.py
+    image: backend:latest
+    env_file:
+      - .env
+    environment:
+      - BLOSSOM_HOST=${BLOSSOM_HOST?0.0.0.0}
+      - BLOSSOM_PORT=${BLOSSOM_PORT?8002}
+      - BLOSSOM_DATA_DIR=${BLOSSOM_DATA_DIR?blossom_data}
+      - BLOSSOM_MAX_BLOB_SIZE=${BLOSSOM_MAX_BLOB_SIZE?104857600}
+    ports:
+      - 8002:8002
+    command: ["bash", "-c", "set -e; python pyrelay/blossom/server.py"]
+
+  # NIP-96 HTTP File Storage (deprecated, use NIP-B7/Blossom) — port 8003
+  nip96:
+    build:
+      dockerfile: backend.dockerfile
+    image: backend:latest
+    env_file:
+      - .env
+    environment:
+      - NIP96_HOST=${NIP96_HOST?0.0.0.0}
+      - NIP96_PORT=${NIP96_PORT?8003}
+      - NIP96_PUBLIC_URL=${NIP96_PUBLIC_URL?}
+    ports:
+      - 8003:8003
+    command: ["bash", "-c", "set -e; python pyrelay/nip96/server.py"]
