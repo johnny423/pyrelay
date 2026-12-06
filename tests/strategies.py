@@ -7,7 +7,9 @@ from pyrelay.nostr.event import EventKind, NostrTag
 from pyrelay.nostr.event_builder import EventBuilder
 
 free_text = s.text()
-msg_kind = s.from_type(EventKind)
+# EventKind has tens of thousands of generated members; sampled_from avoids
+# Hypothesis spending seconds introspecting the enum on every example.
+msg_kind = s.sampled_from(list(EventKind))
 timestamp = s.none() | s.datetimes().map(lambda dt: dt.timestamp()).filter(
     lambda ts: ts > 0
 )

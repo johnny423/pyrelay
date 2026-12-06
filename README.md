@@ -57,8 +57,15 @@ pip install -r requirements.txt
 python -m pyrelay.relay.server
 ```
 
-Set `RELAY_URL=wss://relay.example.com` to also validate the `relay` tag of
-NIP-42 authentication events against the public URL of this relay.
+Set `RELAY_URL=wss://relay.example.com` to validate the `relay` tag of
+NIP-42 authentication and NIP-62 vanish requests against the public URL of this
+relay. When it is unset, NIP-62 requests targeting any relay URL are honored.
+
+The NIP-11 relay information document is available on the websocket port:
+
+```bash
+curl -H 'Accept: application/nostr+json' http://localhost:8001
+```
 
 # Developer Setup
 
@@ -120,7 +127,7 @@ You can run the tests with the scripts
 | X         | NIP-08 | Handling Mentions                                            |
 | V         | NIP-09 | Event Deletion                                               |
 | X         | NIP-10 | Conventions for clients' use of e and p tags in text events. |
-| X         | NIP-11 | Relay Information Document                                   |
+| V         | NIP-11 | Relay Information Document                                   |
 | V         | NIP-12 | Generic Tag Queries                                          |
 | X         | NIP-13 | Proof of Work                                                |
 | X         | NIP-14 | Subject tag in text events.                                  |
@@ -134,8 +141,9 @@ You can run the tests with the scripts
 | X         | NIP-25 | Reactions                                                    |
 | X         | NIP-26 | Delegated Event Signing                                      |
 | X         | NIP-28 | Public Chat                                                  |
-| X         | NIP-33 | Parameterized Replaceable Events                             |
+| V         | NIP-33 | Parameterized Replaceable Events (addressable, NIP-01)       |
 | X         | NIP-36 | Sensitive Content                                            |
 | V         | NIP-40 | Expiration Timestamp                                         |
 | V         | NIP-42 | Authentication of clients to relays                          |
 | V         | NIP-59 | Gift Wrap                                                    |
+| V         | NIP-62 | Request to Vanish                                            |

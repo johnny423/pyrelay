@@ -8,10 +8,23 @@ from pyrelay.relay.relay_service import EventsRepository
 class InMemoryEventsRepository(EventsRepository):
     def __init__(self) -> None:
         self.data: dict[EventId, NostrEvent] = {}
+        self.vanished: set[str] = set()
 
     async def delete(self, event_ids: Collection[EventId]) -> None:
         for event_id in event_ids:
             self.data.pop(event_id, None)
+
+    async def erase(self, event_ids: Collection[EventId]) -> None:
+        await self.delete(event_ids)
+
+    async def mark_vanished(self, pubkey: str) -> None:
+        self.vanished.add(pubkey)
+
+    async def is_vanished(self, pubkey: str) -> bool:
+        return pubkey in self.vanished
+
+    async def has_vanished(self, pubkeys: Collection[str]) -> bool:
+        return not self.vanished.isdisjoint(pubkeys)
 
     async def add(self, event: NostrEvent) -> None:
         if event.id not in self.data:

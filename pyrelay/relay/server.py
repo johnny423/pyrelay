@@ -8,6 +8,7 @@ from pyrelay.nostr.serialize import loads
 from pyrelay.relay.bootstrap import get_uow_factory
 from pyrelay.relay.client_session import ClientSession
 from pyrelay.relay.dispatcher import RelayDispatcher
+from pyrelay.relay.nip11 import process_request
 from pyrelay.relay.nip_config import nips_config
 
 logger = logging.getLogger(__name__)
@@ -47,7 +48,12 @@ async def handler(websocket) -> None:
 if __name__ == "__main__":
     event_loop = asyncio.get_event_loop()
 
-    start_websocket_server = websockets.serve(handler, "", 8001)
+    start_websocket_server = websockets.serve(
+        handler,
+        "",
+        8001,
+        process_request=process_request if nips_config.nip_11 else None,
+    )
     event_loop.run_until_complete(start_websocket_server)
 
     event_loop.run_forever()

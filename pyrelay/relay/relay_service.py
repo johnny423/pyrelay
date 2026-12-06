@@ -9,7 +9,7 @@ from pyrelay.nostr.event import EventId, NostrEvent
 from pyrelay.nostr.filters import NostrFilter, apply_many
 from pyrelay.nostr.msgs import NostrEventUpdate, NostrRequest
 from pyrelay.relay.client_session import ClientSession
-from pyrelay.relay.nip17 import can_access_event
+from pyrelay.relay.nip17 import can_access_event, is_gift_wrap
 from pyrelay.relay.nip40 import is_expired
 from pyrelay.relay.nip_config import nips_config
 
@@ -34,6 +34,38 @@ class EventsRepository(ABC):
         """
         Mark event ids as deleted
         """
+
+    async def erase(self, event_ids: Collection[EventId]) -> None:
+        """
+        Permanently remove event ids. Repositories that only soft-delete should
+        override this method.
+        """
+        await self.delete(event_ids)
+
+    async def erase_all_from(self, pubkey: str) -> None:
+        """
+        NIP-62: permanently erase every event authored by pubkey plus the gift
+        wraps addressed to it.
+        """
+        events = await self.query()
+        event_ids = [
+            event.id
+            for event in events
+            if event.pubkey == pubkey
+            or (is_gift_wrap(event) and pubkey in event.p_tags)
+        ]
+        await self.erase(event_ids)
+
+    async def mark_vanished(self, pubkey: str) -> None:
+        """
+        Remember that a pubkey requested to vanish.
+        """
+
+    async def is_vanished(self, pubkey: str) -> bool:
+        return False
+
+    async def has_vanished(self, pubkeys: Collection[str]) -> bool:
+        return False
 
 
 @attr.s(auto_attribs=True)
