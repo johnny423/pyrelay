@@ -67,6 +67,50 @@ The NIP-11 relay information document is available on the websocket port:
 curl -H 'Accept: application/nostr+json' http://localhost:8001
 ```
 
+### Run the Blossom media server
+
+PyRelay includes a Blossom-compatible media server implementing the mandatory
+BUD-01 endpoints plus upload, deletion, listing, and NIP-98/BUD-11 auth:
+
+```bash
+python -m pyrelay.blossom.server
+```
+
+Configuration:
+
+```bash
+export BLOSSOM_HOST=0.0.0.0
+export BLOSSOM_PORT=8002
+export BLOSSOM_DATA_DIR=blossom_data
+export BLOSSOM_PUBLIC_URL=https://blossom.example.com
+export BLOSSOM_MAX_BLOB_SIZE=104857600
+```
+
+`BLOSSOM_PUBLIC_URL` should be the absolute public base URL of the media
+server. It is used in blob descriptors and to validate NIP-98 authorization
+events; when unset it is derived from each request's `Host` header.
+
+Uploads, deletes, and listings require a `Nostr` `Authorization` header. Both
+NIP-98 kind `27235` events and BUD-11 kind `24242` tokens are accepted:
+
+- NIP-98: `u` must match the exact request URL, `method` must match, and an
+  optional `payload` tag must match the uploaded body.
+- BUD-11: `t` must match the endpoint action (`upload`, `delete`, `list`), the
+  token must not be expired, `x` must match the blob for upload/delete, and
+  optional `server` tags must match this server's hostname.
+
+Implemented routes:
+
+- `GET|HEAD /<sha256>[.ext]` with `Range` support
+- `PUT /<sha256>` and legacy `PUT /upload`
+- `HEAD /upload` upload preflight
+- `DELETE /<sha256>`
+- `GET /list/<pubkey>`
+- `OPTIONS` feature discovery and CORS on all responses
+
+The relay also stores NIP-94 kind `1063` file metadata events and BUD-03 kind
+`10063` Blossom server lists.
+
 # Developer Setup
 
 Download and install the latest version of git.
@@ -147,3 +191,7 @@ You can run the tests with the scripts
 | V         | NIP-42 | Authentication of clients to relays                          |
 | V         | NIP-59 | Gift Wrap                                                    |
 | V         | NIP-62 | Request to Vanish                                            |
+| V         | NIP-94 | File Metadata                                                |
+| X         | NIP-96 | HTTP File Storage Integration (deprecated, use NIP-B7)      |
+| V         | NIP-98 | HTTP Auth                                                    |
+| V         | NIP-B7 | Blossom media                                                |

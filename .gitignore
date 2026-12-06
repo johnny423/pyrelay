@@ -8,4 +8,5 @@ htmlcov
 .hypothesis
 .pytest_cache
 *.db
+blossom_data/
 .idea

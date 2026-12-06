@@ -21,5 +21,15 @@ class RelaySettings(BaseModel):
     RELAY_BANNER: Optional[str] = None
     RELAY_TERMS_OF_SERVICE: Optional[str] = None
 
+    # Blossom media server (NIP-B7 / BUDs)
+    BLOSSOM_HOST: str = "0.0.0.0"
+    BLOSSOM_PORT: int = 8002
+    BLOSSOM_DATA_DIR: str = "blossom_data"
+    # Absolute public base URL used in blob descriptors and auth validation,
+    # for example https://blossom.example.com. When unset, it is derived from
+    # each request's Host header.
+    BLOSSOM_PUBLIC_URL: Optional[str] = None
+    BLOSSOM_MAX_BLOB_SIZE: int = 100 * 1024 * 1024
+
 
 settings = RelaySettings.parse_obj(environ)

@@ -46,9 +46,13 @@ async def _save_event(repo: EventsRepository, event: NostrEvent) -> NostrCommand
             event_id=event.id, saved=False, message="invalid: event is expired"
         )
 
-    if event.kind == EventKind.Auth:
-        # NIP-42: authentication events are ephemeral and must never be stored
-        # nor broadcast.
+    if event.kind in (
+        EventKind.Auth,
+        EventKind.BlossomAuth,
+        EventKind.HttpAuth,
+    ):
+        # NIP-42, BUD-11 and NIP-98 authorization events are ephemeral and must
+        # never be stored nor broadcast by the relay.
         return NostrCommandResults(
             event_id=event.id,
             saved=False,

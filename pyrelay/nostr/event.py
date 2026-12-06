@@ -29,6 +29,8 @@ KINDS: dict[str, range | int] = {
     "EventDeletion": 5,  # nip 9
     "Repost": 6,  # nip 18
     "Reaction": 7,  # nip 25
+    # NIP-94 file metadata
+    "FileMetadata": 1063,  # nip 94
     # NIP-17 / NIP-59 private direct messages
     "Seal": 13,  # nip 59
     "PrivateDirectMessage": 14,  # nip 17
@@ -37,8 +39,14 @@ KINDS: dict[str, range | int] = {
     "EphemeralGiftWrap": 21059,  # nip 59
     # NIP-42 client authentication
     "Auth": 22242,  # nip 42
+    # BUD-11 Blossom authorization
+    "BlossomAuth": 24242,  # BUD-11
+    # NIP-98 HTTP authorization
+    "HttpAuth": 27235,  # nip 98
     # NIP-62 request to vanish
     "VanishRequest": 62,  # nip 62
+    # BUD-03 Blossom server list
+    "BlossomServerList": 10063,  # BUD-03
     # Channels
     "ChannelCreation": 40,  # nip 28
     "ChannelMetadata": 41,  # nip 28

@@ -19,7 +19,7 @@ CORS_HEADERS = [
 
 
 def supported_nips() -> list[int]:
-    nips = {1, 2, 4, 11}
+    nips = {1, 2, 4, 11, 94}
 
     optional = {
         9: nips_config.nip_9,
