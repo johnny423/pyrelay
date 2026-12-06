@@ -47,6 +47,8 @@ KINDS: dict[str, range | int] = {
     "VanishRequest": 62,  # nip 62
     # BUD-03 Blossom server list
     "BlossomServerList": 10063,  # BUD-03
+    # NIP-03 OpenTimestamps Attestation
+    "OpenTimestampsAttestation": 1040,  # nip 03
     # Channels
     "ChannelCreation": 40,  # nip 28
     "ChannelMetadata": 41,  # nip 28

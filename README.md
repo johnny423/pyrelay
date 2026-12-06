@@ -189,7 +189,7 @@ You can run the tests with the scripts
 |-----------|--------|--------------------------------------------------------------|
 | V         | NIP-01 | Basic protocol flow description                              |
 | V         | NIP-02 | Contact List and Petnames                                    |
-| X         | NIP-03 | OpenTimestamps Attestations for Events                       |
+| V         | NIP-03 | OpenTimestamps Attestations for Events                       |
 | V         | NIP-04 | Encrypted Direct Message                                     |
 | V         | NIP-05 | Mapping Nostr keys to DNS-based internet identifiers         |
 | V         | NIP-06 | Basic key derivation from mnemonic seed phrase               |
@@ -204,8 +204,8 @@ You can run the tests with the scripts
 | V         | NIP-15 | End of Stored Events Notice                                  |
 | X         | NIP-16 | Event Treatment                                              |
 | V         | NIP-17 | Private Direct Messages (gift wrap access control)           |
-| X         | NIP-18 | Reposts                                                      |
-| X         | NIP-19 | bech32-encoded entities                                      |
+| V         | NIP-18 | Reposts                                                      |
+| V         | NIP-19 | bech32-encoded entities                                      |
 | V         | NIP-20 | Command Results                                              |
 | X         | NIP-22 | Event created_at Limits                                      |
 | X         | NIP-25 | Reactions                                                    |
