@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 from typing import Collection, Optional, Self
 
-from sqlalchemy import and_, column, or_, select, update
+from sqlalchemy import and_, column
+from sqlalchemy import delete as sa_delete
+from sqlalchemy import insert, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import contains_eager
 from sqlalchemy.sql import Select
@@ -9,6 +11,9 @@ from sqlalchemy.sql.elements import BinaryExpression, BooleanClauseList
 
 from pyrelay.nostr.event import EventId, EventKind, NostrEvent, NostrTag
 from pyrelay.nostr.filters import NostrFilter
+from pyrelay.relay.db.tables import event as event_table
+from pyrelay.relay.db.tables import tag as tag_table
+from pyrelay.relay.db.tables import vanished_pubkey
 from pyrelay.relay.relay_service import EventsRepository
 
 
@@ -26,6 +31,60 @@ class SqlAlchemyEventRepository(EventsRepository):
         )
 
         await self.session.execute(query)
+
+    async def erase(self, event_ids: Collection[EventId]) -> None:
+        if not event_ids:
+            return
+
+        await self.session.execute(
+            sa_delete(tag_table).where(tag_table.c.event_id.in_(event_ids))
+        )
+        await self.session.execute(
+            sa_delete(event_table).where(event_table.c.id.in_(event_ids))
+        )
+
+    async def erase_all_from(self, pubkey: str) -> None:
+        gift_wrap_ids = (
+            select(event_table.c.id)
+            .join(tag_table, tag_table.c.event_id == event_table.c.id)
+            .where(
+                event_table.c.kind.in_(
+                    [EventKind.GiftWrap, EventKind.EphemeralGiftWrap]
+                ),
+                tag_table.c.type == "p",
+                tag_table.c.key == pubkey,
+            )
+        )
+        query = select(event_table.c.id).where(
+            or_(event_table.c.pubkey == pubkey, event_table.c.id.in_(gift_wrap_ids))
+        )
+        result = await self.session.execute(query)
+        await self.erase(list(result.scalars()))
+
+    async def mark_vanished(self, pubkey: str) -> None:
+        exists = await self.session.execute(
+            select(vanished_pubkey.c.pubkey).where(vanished_pubkey.c.pubkey == pubkey)
+        )
+        if exists.first() is None:
+            await self.session.execute(
+                insert(vanished_pubkey).values(
+                    pubkey=pubkey, created_at=datetime.now(timezone.utc)
+                )
+            )
+
+    async def is_vanished(self, pubkey: str) -> bool:
+        return await self.has_vanished({pubkey})
+
+    async def has_vanished(self, pubkeys: Collection[str]) -> bool:
+        if not pubkeys:
+            return False
+
+        result = await self.session.execute(
+            select(vanished_pubkey.c.pubkey)
+            .where(vanished_pubkey.c.pubkey.in_(list(pubkeys)))
+            .limit(1)
+        )
+        return result.first() is not None
 
     async def add(self, event: NostrEvent) -> None:
         # async with self.session.begin():

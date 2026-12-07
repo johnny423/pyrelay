@@ -32,6 +32,55 @@ class NostrClose(NostrDataType):
 
 
 @attr.s(auto_attribs=True)
+class NostrAuth(NostrDataType):
+    """
+    NIP-42: signed authentication event sent by the client.
+    """
+
+    event: NostrEvent
+
+    def serialize(self) -> JSONValues:
+        return ["AUTH", self.event.dict()]
+
+    @classmethod
+    def deserialize(cls, *, event) -> "NostrAuth":
+        return NostrAuth(event=NostrEvent.deserialize(event=event))
+
+
+@attr.s(auto_attribs=True)
+class NostrAuthChallenge(NostrDataType):
+    """
+    NIP-42: challenge sent by the relay.
+    """
+
+    challenge: str
+
+    def serialize(self) -> JSONValues:
+        return ["AUTH", self.challenge]
+
+    @classmethod
+    def deserialize(cls, *, challenge) -> "NostrAuthChallenge":
+        return NostrAuthChallenge(challenge=challenge)
+
+
+@attr.s(auto_attribs=True)
+class NostrClosed(NostrDataType):
+    """
+    NIP-01/42: rejected subscription, optionally with a machine-readable prefix.
+    """
+
+    subscription_id: str
+    message: str = ""
+
+    def serialize(self) -> JSONValues:
+        return ["CLOSED", self.subscription_id, self.message]
+
+    @classmethod
+    def deserialize(cls, *, subscription_id, message="") -> "NostrClosed":
+        return NostrClosed(subscription_id=subscription_id, message=message)
+
+
+@attr.s(auto_attribs=True)
 class NostrEventUpdate(NostrDataType):
     subscription_id: str
     event: NostrEvent

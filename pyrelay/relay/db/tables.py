@@ -37,6 +37,13 @@ tag = Table(
     Column("extra", PickleType),
 )
 
+vanished_pubkey = Table(
+    "vanished_pubkey",
+    mapper_registry.metadata,
+    Column("pubkey", String, primary_key=True),
+    Column("created_at", DateTime, nullable=True),
+)
+
 
 def init_mapper() -> None:
     mapper_registry.map_imperatively(

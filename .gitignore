@@ -1,4 +1,5 @@
 .mypy_cache
+.venv
 docker-stack.yml
 __pycache__
 app.egg-info
@@ -7,4 +8,5 @@ htmlcov
 .hypothesis
 .pytest_cache
 *.db
-.idea
+blossom_data/
+.githubtoken

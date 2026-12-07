@@ -1,7 +1,7 @@
 import enum
 import json
 from hashlib import sha256
-from typing import Any, Collection, Mapping, Self, TypeAlias
+from typing import Any, Collection, Mapping, Optional, Self, TypeAlias
 
 import attr
 import secp256k1
@@ -29,6 +29,26 @@ KINDS: dict[str, range | int] = {
     "EventDeletion": 5,  # nip 9
     "Repost": 6,  # nip 18
     "Reaction": 7,  # nip 25
+    # NIP-94 file metadata
+    "FileMetadata": 1063,  # nip 94
+    # NIP-17 / NIP-59 private direct messages
+    "Seal": 13,  # nip 59
+    "PrivateDirectMessage": 14,  # nip 17
+    "PrivateFileMessage": 15,  # nip 17
+    "GiftWrap": 1059,  # nip 17, nip 59
+    "EphemeralGiftWrap": 21059,  # nip 59
+    # NIP-42 client authentication
+    "Auth": 22242,  # nip 42
+    # BUD-11 Blossom authorization
+    "BlossomAuth": 24242,  # BUD-11
+    # NIP-98 HTTP authorization
+    "HttpAuth": 27235,  # nip 98
+    # NIP-62 request to vanish
+    "VanishRequest": 62,  # nip 62
+    # BUD-03 Blossom server list
+    "BlossomServerList": 10063,  # BUD-03
+    # NIP-03 OpenTimestamps Attestation
+    "OpenTimestampsAttestation": 1040,  # nip 03
     # Channels
     "ChannelCreation": 40,  # nip 28
     "ChannelMetadata": 41,  # nip 28
@@ -36,9 +56,26 @@ KINDS: dict[str, range | int] = {
     "ChannelHideMessage": 43,  # nip 28
     "ChannelMuteUser": 44,  # nip 28
     # Reserved
-    "Replaceable": range(10000, 19999),
-    "Ephemeral": range(20000, 29999),
+    "Replaceable": range(10000, 20000),
+    "Ephemeral": range(20000, 30000),
+    "Addressable": range(30000, 40000),
 }
+
+
+def is_ephemeral(kind: int) -> bool:
+    """NIP-01: kinds in [20000, 30000) are ephemeral and must not be stored."""
+    return 20000 <= int(kind) < 30000
+
+
+def is_replaceable(kind: int) -> bool:
+    """NIP-01: kinds 0, 3 and [10000, 20000) are replaceable."""
+    kind = int(kind)
+    return kind in (0, 3) or 10000 <= kind < 20000
+
+
+def is_addressable(kind: int) -> bool:
+    """NIP-01: kinds in [30000, 40000) are addressable by their d tag."""
+    return 30000 <= int(kind) < 40000
 
 
 def range_dict(d: dict[str, range | int]) -> dict[str, int]:
@@ -132,6 +169,13 @@ class BaseNostrEvent(NostrDataType):
 
     def get_tags_keys(self, tag_type: str) -> set[str]:
         return set(tag.key for tag in self.tags if tag.type == tag_type)
+
+    def get_first_tag_value(self, tag_type: str) -> Optional[str]:
+        for tag in self.tags:
+            if tag.type == tag_type:
+                return tag.key
+
+        return None
 
     @property
     def e_tags(self) -> set[str]:
